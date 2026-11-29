@@ -23,6 +23,10 @@ interface CommentItem {
   timestamp?: number;
 }
 
+function cleanEnv(value?: string): string {
+  return (value || '').trim().replace(/^['"]+|['"]+$/g, '');
+}
+
 function formatRelativeTime(dateString: string | number): string {
   try {
     const date = new Date(dateString);
@@ -58,6 +62,7 @@ export default function Contact() {
   const [commentAvatar, setCommentAvatar] = useState<string | null>(null);
   const [avatarFileName, setAvatarFileName] = useState('');
   const [commentSuccess, setCommentSuccess] = useState(false);
+  const [commentError, setCommentError] = useState<string | null>(null);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -88,8 +93,8 @@ export default function Contact() {
 
   // Fetch comments directly from Supabase
   const fetchComments = async () => {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const supabaseAnonKey = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
     if (!supabaseUrl || !supabaseAnonKey) {
       setComments([]);
@@ -142,7 +147,7 @@ export default function Contact() {
     setContactError(null);
     setContactSuccess(false);
 
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+    const accessKey = cleanEnv(process.env.NEXT_PUBLIC_WEB3FORMS_KEY);
 
     if (!accessKey) {
       setIsSubmittingContact(false);
@@ -223,9 +228,17 @@ export default function Contact() {
     if (!commentName.trim() || !commentMessage.trim()) return;
 
     setIsSubmittingComment(true);
+    setCommentError(null);
+    setCommentSuccess(false);
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseUrl = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const supabaseAnonKey = cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      setIsSubmittingComment(false);
+      setCommentError('Kredensial Supabase belum terbaca di environment variables.');
+      return;
+    }
 
     const newCommentLocal: CommentItem = {
       id: 'c-' + Date.now(),
@@ -236,52 +249,60 @@ export default function Contact() {
       timestamp: Date.now(),
     };
 
-    // If Supabase is configured, insert to remote database
-    if (supabaseUrl && supabaseAnonKey) {
-      try {
-        const res = await fetchSupabase(
-          `${supabaseUrl.replace(/\/$/, '')}/rest/v1/comments`,
-          supabaseAnonKey,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Prefer: 'return=representation',
-            },
-            body: JSON.stringify({
-              name: commentName.trim(),
-              message: commentMessage.trim(),
-              avatar: commentAvatar,
-            }),
-          }
-        );
-
-        if (res && res.ok) {
-          const inserted = await res.json();
-          if (Array.isArray(inserted) && inserted.length > 0) {
-            newCommentLocal.id = inserted[0].id;
-          }
+    try {
+      const res = await fetchSupabase(
+        `${supabaseUrl.replace(/\/$/, '')}/rest/v1/comments`,
+        supabaseAnonKey,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            name: commentName.trim(),
+            message: commentMessage.trim(),
+            avatar: commentAvatar,
+          }),
         }
-      } catch {
-        // Continue with local update if network issue
+      );
+
+      if (!res || !res.ok) {
+        let detail = `Status ${res?.status ?? 'unknown'}`;
+        try {
+          const errData = await res.json();
+          if (errData?.message) detail = errData.message;
+        } catch {
+          // ignore json parse failure
+        }
+        setCommentError(`Gagal menyimpan komentar ke database: ${detail}`);
+        setIsSubmittingComment(false);
+        return;
       }
+
+      const inserted = await res.json();
+      if (Array.isArray(inserted) && inserted.length > 0) {
+        newCommentLocal.id = inserted[0].id;
+      }
+
+      setComments((prev) => [newCommentLocal, ...prev]);
+      setCommentSuccess(true);
+      setCommentName('');
+      setCommentMessage('');
+      setCommentAvatar(null);
+      setAvatarFileName('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+
+      setTimeout(() => {
+        setCommentSuccess(false);
+      }, 4000);
+    } catch {
+      setCommentError('Gagal terhubung ke server Supabase. Periksa URL atau koneksi Anda.');
+    } finally {
+      setIsSubmittingComment(false);
     }
-
-    setComments((prev) => [newCommentLocal, ...prev]);
-
-    setIsSubmittingComment(false);
-    setCommentSuccess(true);
-    setCommentName('');
-    setCommentMessage('');
-    setCommentAvatar(null);
-    setAvatarFileName('');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-
-    setTimeout(() => {
-      setCommentSuccess(false);
-    }, 4000);
   };
 
   return (
@@ -491,6 +512,13 @@ export default function Contact() {
               <div className="mb-5 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2.5 text-emerald-400 text-xs sm:text-sm animate-in fade-in">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Komentar Anda berhasil dipublikasikan!</span>
+              </div>
+            )}
+
+            {commentError && (
+              <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2.5 text-rose-400 text-xs sm:text-sm animate-in fade-in">
+                <X className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">{commentError}</span>
               </div>
             )}
 

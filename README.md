@@ -133,9 +133,9 @@ Pastikan Anda sudah menginstal **Node.js** (disarankan versi 20 atau terbaru) da
 3. **Konfigurasi Environment Variables *(Opsional untuk fitur Contact & Komentar)***
    Buat file `.env.local` di root folder proyek, lalu isi kredensial berikut:
    ```env
-   NEXT_PUBLIC_WEB3FORMS_KEY=
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   NEXT_PUBLIC_WEB3FORMS_KEY=your_web3forms_access_key
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    ```
 
 4. **Jalankan server development**
@@ -150,11 +150,7 @@ Pastikan Anda sudah menginstal **Node.js** (disarankan versi 20 atau terbaru) da
 
 ## Live Demo
 
-<<<<<<< HEAD
-- **Production URL:** [`https://your-portfolio-demo.netlify.app`](https://your-portfolio-demo.netlify.app) *(Ganti dengan URL hosting Netlify/Vercel Anda)*
-=======
-- **Production URL:** [`https://alvaroraka-portofolio.netlify.app/`](https://alvaroraka-portofolio.netlify.app/)) *(Ganti dengan URL hosting Netlify/Vercel Anda)*
->>>>>>> 158d1f2f15ae01702d1146035554b1f5bdea264a
+- **Production URL:** [`https://alvaroraka-portofolio.netlify.app/`](https://alvaroraka-portofolio.netlify.app/)
 
 ---
 

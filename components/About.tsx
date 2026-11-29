@@ -47,7 +47,7 @@ interface StatItem {
 
 const STATS: StatItem[] = [
   {
-    value: '3',
+    value: '4',
     label: 'Projects',
     description: 'Karya yang dibuat',
     icon: Code2,

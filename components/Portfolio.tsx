@@ -60,6 +60,17 @@ const getTechLogo = (tag: string): string | null => {
 };
 
 const PROJECTS: Project[] = [
+  
+  {  
+    title: 'FutsalHub',
+    description:
+      'Platform berbasis web yang dirancang untuk booking lapangan futsal.',
+    longDescription:
+      'FutsalHub adalah platform berbasis web yang dirancang untuk mempermudah booking lapangan futsal dan tidak ada lagi yang namanya dual booking lapangan futsal memiliki 2 metode pembayaran cash dan qris. ',
+    tags: ['Laravel', 'PHP', 'tailwind css', 'MYSQL'],
+    githubUrl: 'https://github.com/seevaroo/futsalhub',
+    image: '/projects/futsalhub.png',
+  },
   {
     title: 'LinguaNova APK',
     description: 'Aplikasi android Learning Language / LinguaNova sebagai alat belajar bahasa asing .',

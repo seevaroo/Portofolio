@@ -169,10 +169,4 @@ Pastikan Anda sudah menginstal **Node.js** (disarankan versi 20 atau terbaru) da
 
 ---
 
-## Kontak Pengembang
 
-Dibuat oleh **Alvaro Raka Pratama** — *Rekayasa Perangkat Lunak*
-
-- **GitHub:** [github.com/seevaroo](https://github.com/seevaroo)
-- **LinkedIn:** [linkedin.com/in/seevaroo](https://www.linkedin.com/in/seevaroo/)
-- **Instagram:** [@seevaroo](https://instagram.com/seevaroo)
